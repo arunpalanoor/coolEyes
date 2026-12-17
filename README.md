@@ -5,11 +5,13 @@ transitions, drawn with anti-aliased edges.
 
 ![The four moods, drawn by the PC preview](extras/preview/preview.gif)
 
+![The same moods in mangaEyes](extras/preview/preview_manga.gif)
+
 The library does not talk to a display. It draws into an RGB565 framebuffer that
 your sketch owns and sends to its own screen, so it works with any display
 library. The core is plain C++ and also runs on a PC.
 
-Status: version 0.1, one built-in style (`shadowEyes`) and four moods (`NEUTRAL`,
+Status: version 0.1, two built-in styles (`shadowEyes`, `mangaEyes`) and four moods (`NEUTRAL`,
 `ANGRY`, `HAPPY`, `SLEEPY`). Tried on an ESP32-C6-LCD-1.9 board; other boards and
 displays are untested.
 
@@ -76,7 +78,8 @@ This compiles the same `src/` code, runs it and writes
 either `g++`/`clang++` on the PATH or Docker running. With Docker, the first run
 downloads a small Linux image and installs g++ in it.
 
-`--style dots` shows the CustomStyle example, `--size 240x240` tries another
+`--style manga` previews mangaEyes (written to `preview_manga.gif`), `--style dots`
+the CustomStyle example (`preview_dots.gif`), `--size 240x240` tries another
 screen, and `--sheet 0:60:2` also saves frames side by side for a closer look.
 
 ## Styles
@@ -117,8 +120,10 @@ the whole eye when happy:
 
 ![The DotStyle example](extras/preview/preview_dots.gif)
 
-The built-in style is in
-[src/styles/ShadowEyes.cpp](src/styles/ShadowEyes.cpp), with one table row per mood.
+The built-in styles are in [src/styles](src/styles), with one table row per mood.
+`mangaEyes` takes any iris colour, for example
+`const moody::MangaEyes greenEyes({60, 170, 110});`, and turns into `^ ^` arches
+when happy by closing the round eyes first, so the swap never pops.
 
 ## Licence
 

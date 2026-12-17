@@ -4,7 +4,7 @@
     python extras/preview/preview.py
 
 Compiles the library in src/ together with preview_host.cpp, runs it and turns
-the frames into extras/preview/preview.gif. Uses g++ or clang++ if there is
+the frames into extras/preview/preview.gif (preview_<style>.gif for other styles). Uses g++ or clang++ if there is
 one, otherwise Docker (which must be running; the first run downloads a small
 Linux image with g++). Needs Pillow 10.1 or newer (pip install pillow).
 """
@@ -101,15 +101,17 @@ def save_sheet(frames, first, last, every, path):
 
 def main():
     p = argparse.ArgumentParser(description="Draw the eyes on a PC and save them as a gif.")
-    p.add_argument("--style", choices=["shadow", "dots"], default="shadow",
+    p.add_argument("--style", choices=["shadow", "manga", "dots"], default="shadow",
                    help="dots is the style in examples/CustomStyle")
     p.add_argument("--size", default="320x170", help="screen size, default 320x170")
     p.add_argument("--scale", type=int, default=2, help="enlarge the gif, default 2")
-    p.add_argument("--out", type=Path, default=HERE / "preview.gif")
+    p.add_argument("--out", type=Path, help="default: extras/preview/preview.gif, or preview_<style>.gif")
     p.add_argument("--sheet", metavar="FIRST:LAST:EVERY",
                    help="also save these frames side by side as extras/preview/build/sheet.png")
     a = p.parse_args()
     w, h = map(int, a.size.split("x"))
+    if a.out is None:
+        a.out = HERE / ("preview.gif" if a.style == "shadow" else f"preview_{a.style}.gif")
 
     BUILD.mkdir(exist_ok=True)
     compile_and_run(a.style, w, h)

@@ -61,7 +61,7 @@ void setup() {
     }
   }
   eyes.setSeed(esp_random());
-  eyes.setStyle(shadowEyes);
+  eyes.setStyle(shadowEyes);  // or mangaEyes
   eyes.setAutoBlink(true);
   eyes.setAutoGlance(true);
 }

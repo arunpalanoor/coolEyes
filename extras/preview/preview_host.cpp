@@ -1,7 +1,7 @@
 // preview_host.cpp - runs the library on a PC and dumps its frames.
 // Started by preview.py; see there.
 //
-//   preview_host <frames.raw> <labels.txt> <shadow|dots> <width> <height>
+//   preview_host <frames.raw> <labels.txt> <shadow|manga|dots> <width> <height>
 //
 // frames.raw gets width * height RGB565 pixels per frame, labels.txt one mood
 // name per frame.
@@ -48,6 +48,7 @@ int main(int argc, char **argv) {
   MoodyEyes eyes(w, h);
   if (!eyes.begin(frameBuffer.data())) return fprintf(stderr, "begin() failed\n"), 1;
   if (!strcmp(argv[3], "dots")) eyes.setStyle(dots);
+  else if (!strcmp(argv[3], "manga")) eyes.setStyle(mangaEyes);
   else eyes.setStyle(shadowEyes);
   eyes.setAutoBlink(true);
 

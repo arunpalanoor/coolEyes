@@ -7,6 +7,7 @@
 #pragma once
 #include "moody/Canvas.h"
 #include "moody/Style.h"
+#include "styles/MangaEyes.h"
 #include "styles/ShadowEyes.h"
 
 class MoodyEyes {
