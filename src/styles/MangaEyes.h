@@ -1,8 +1,8 @@
 // MangaEyes.h - big shiny anime eyes on a light background.
 #pragma once
-#include "../moody/Style.h"
+#include "../cool/Style.h"
 
-namespace moody {
+namespace cool {
 
 class MangaEyes : public Style {
  public:
@@ -14,6 +14,6 @@ class MangaEyes : public Style {
   Color iris_;
 };
 
-}  // namespace moody
+}  // namespace cool
 
-extern const moody::MangaEyes mangaEyes;
+extern const cool::MangaEyes mangaEyes;

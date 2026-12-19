@@ -1,11 +1,11 @@
-#include "ShadowEyes.h"
+#include "CatEyes.h"
 
 #include <math.h>
 #include <string.h>
 
-const moody::ShadowEyes shadowEyes{};
+const cool::CatEyes catEyes{};
 
-namespace moody {
+namespace cool {
 namespace {
 
 const Color kBackground = {0, 0, 0};
@@ -201,7 +201,7 @@ void drawMouth(Canvas &canvas, const Shape &s, const Placer &place) {
 
 }  // namespace
 
-void ShadowEyes::draw(Canvas &canvas, const FaceState &face) const {
+void CatEyes::draw(Canvas &canvas, const FaceState &face) const {
   const Shape s = blend(face.weight);
   const float sx = canvas.width() / kDesignW, sy = canvas.height() / kDesignH;
   const float scale = sx < sy ? sx : sy;
@@ -219,4 +219,4 @@ void ShadowEyes::draw(Canvas &canvas, const FaceState &face) const {
   drawMouth(canvas, s, {midX + leanX * 0.6f, mouthY, 1, scale});
 }
 
-}  // namespace moody
+}  // namespace cool

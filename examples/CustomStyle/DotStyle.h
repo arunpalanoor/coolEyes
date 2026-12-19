@@ -1,17 +1,20 @@
-// DotStyle.h - a small moodyEyes style of its own.
+// DotStyle.h - a small coolEyes style of its own.
 //
 // A cute round face on a coloured background: big shiny eyes close together,
 // pink cheeks and a little mouth. When happy, the whole eye is replaced by an
 // arch.
 #pragma once
-#include <MoodyEyes.h>
+#include <CoolEyes.h>
 #include <math.h>
 
-class DotStyle : public moody::Style {
+class DotStyle : public cool::Style {
  public:
-  void draw(moody::Canvas &canvas, const moody::FaceState &face) const override {
-    using moody::Color;
-    using moody::Path;
+  // This style does not animate by itself, so unchanged frames can be skipped.
+  bool usesTime() const override { return false; }
+
+  void draw(cool::Canvas &canvas, const cool::FaceState &face) const override {
+    using cool::Color;
+    using cool::Path;
     const Color background = {255, 204, 92}, ink = {58, 36, 46}, white = {255, 255, 255};
     const Color cheek = {255, 148, 112}, tongue = {240, 92, 92};
     const float angry = face.weight[ANGRY], happy = face.weight[HAPPY], sleepy = face.weight[SLEEPY];

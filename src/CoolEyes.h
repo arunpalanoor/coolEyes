@@ -1,25 +1,26 @@
-// moodyEyes - expressive animated eyes for ESP32 displays.
-// https://github.com/arunpalanoor/moodyEyes   (MIT licence)
+// coolEyes - expressive animated eyes for ESP32 displays.
+// https://github.com/arunpalanoor/coolEyes   (MIT licence)
 //
 // This class is the behaviour: mood, blinking, gaze and smooth movement. What
-// the eyes look like is decided by a style (see moody/Style.h). It draws into
+// the eyes look like is decided by a style (see cool/Style.h). It draws into
 // an RGB565 framebuffer; the sketch sends that to its own display.
 #pragma once
-#include "moody/Canvas.h"
-#include "moody/Style.h"
+#include "cool/Canvas.h"
+#include "cool/Style.h"
+#include "styles/BotEyes.h"
+#include "styles/CatEyes.h"
 #include "styles/MangaEyes.h"
-#include "styles/ShadowEyes.h"
 
-class MoodyEyes {
+class CoolEyes {
  public:
-  MoodyEyes(int width, int height) : w_(width), h_(height) {}
+  CoolEyes(int width, int height) : w_(width), h_(height) {}
 
   // `frameBuffer` holds width * height pixels and must stay valid.
   // Returns false if there is not enough memory.
   bool begin(uint16_t *frameBuffer);
 
-  // The style must outlive this object. The default is shadowEyes.
-  void setStyle(const moody::Style &style) { style_ = &style; }
+  // The style must outlive this object. The default is catEyes.
+  void setStyle(const cool::Style &style) { style_ = &style; haveDrawn_ = false; }
 
   void setMood(Mood mood);
   Mood mood() const { return mood_; }
@@ -44,6 +45,11 @@ class MoodyEyes {
   // Advance to the given time and draw one frame. Pass millis(). Movement is
   // based on time, so it runs at the same speed at any frame rate.
   void update(uint32_t nowMs);
+  // The part of the frame that changed since the last call (w = 0 if none).
+  // Sending only this to the display is much quicker than the whole frame.
+  cool::Rect changedArea() { return canvas_.takeChanged(); }
+  // Call after drawing into the frame yourself: the next frame redraws all of it.
+  void redrawAll() { canvas_.invalidate(); haveDrawn_ = false; }
 
  private:
   // A value that glides to its target without overshooting.
@@ -64,8 +70,10 @@ class MoodyEyes {
   void scheduleGlance(uint32_t delayMs);
 
   int w_, h_;
-  moody::Canvas canvas_;
-  const moody::Style *style_ = &shadowEyes;
+  cool::FaceState drawn_;  // the face of the last frame drawn
+  bool haveDrawn_ = false;
+  cool::Canvas canvas_;
+  const cool::Style *style_ = &catEyes;
 
   Mood mood_ = NEUTRAL;
   Glide weight_[MOOD_COUNT];

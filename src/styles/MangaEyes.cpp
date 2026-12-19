@@ -3,9 +3,9 @@
 #include <math.h>
 #include <string.h>
 
-const moody::MangaEyes mangaEyes;
+const cool::MangaEyes mangaEyes;
 
-namespace moody {
+namespace cool {
 namespace {
 
 const Color kPaper = {253, 241, 230};
@@ -20,7 +20,7 @@ const Color kTongue = {240, 120, 128};
 const float kDesignW = 320, kDesignH = 170;
 const int kSamples = 16;  // points along each lid
 
-// One mood's face, as in ShadowEyes: eye points are relative to the eye's
+// One mood's face, as in CatEyes: eye points are relative to the eye's
 // centre with +x towards the outside of the face. Only floats: blend() relies
 // on it.
 struct Shape {
@@ -104,6 +104,11 @@ class IrisPaint : public Paint {
     light_ = mixColor(base, kWhite, 0.38f);
   }
   void row(int y, int x0, int x1, Color *out) const override;
+  bool flat(int y, Color *c) const override {
+    const float t = clamp01((y + 0.5f - top_) / height_);
+    *c = mixColor(dark_, light_, t * t);
+    return true;
+  }
 
  private:
   float top_, height_;
@@ -320,4 +325,4 @@ void MangaEyes::draw(Canvas &canvas, const FaceState &face) const {
   drawMouth(canvas, rest, {midX + leanX * 0.6f, midY + 53 * u + leanY * 0.6f}, u);
 }
 
-}  // namespace moody
+}  // namespace cool

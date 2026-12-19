@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 BUILD = HERE / "build"
-IMAGE = "moodyeyes-preview"
+IMAGE = "cooleyes-preview"
 FPS = 30
 
 
@@ -101,8 +101,9 @@ def save_sheet(frames, first, last, every, path):
 
 def main():
     p = argparse.ArgumentParser(description="Draw the eyes on a PC and save them as a gif.")
-    p.add_argument("--style", choices=["shadow", "manga", "dots"], default="shadow",
-                   help="dots is the style in examples/CustomStyle")
+    p.add_argument("--style", default="cat",
+                   choices=["cat", "manga", "dots"] + [f"{s}{c}" for s in ("bot", "visor") for c in ("", "-cyan", "-green", "-orange")],
+                   help="dots is the style in examples/CustomStyle; bot and visor take a colour, e.g. visor-cyan")
     p.add_argument("--size", default="320x170", help="screen size, default 320x170")
     p.add_argument("--scale", type=int, default=2, help="enlarge the gif, default 2")
     p.add_argument("--out", type=Path, help="default: extras/preview/preview.gif, or preview_<style>.gif")
@@ -111,7 +112,7 @@ def main():
     a = p.parse_args()
     w, h = map(int, a.size.split("x"))
     if a.out is None:
-        a.out = HERE / ("preview.gif" if a.style == "shadow" else f"preview_{a.style}.gif")
+        a.out = HERE / ("preview.gif" if a.style == "cat" else f"preview_{a.style}.gif")
 
     BUILD.mkdir(exist_ok=True)
     compile_and_run(a.style, w, h)

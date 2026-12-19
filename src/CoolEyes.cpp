@@ -1,4 +1,4 @@
-#include "MoodyEyes.h"
+#include "CoolEyes.h"
 
 #include <math.h>
 
@@ -35,30 +35,31 @@ bool reached(uint32_t now, uint32_t when) { return (int32_t)(now - when) >= 0; }
 
 // Exact step of a critically damped spring: stable for any dt, and the result
 // does not depend on the frame rate.
-void MoodyEyes::Glide::step(float dt, float q) {
+void CoolEyes::Glide::step(float dt, float q) {
   const float off = value - target, push = (speed + q * off) * dt, decay = expf(-q * dt);
   value = target + (off + push) * decay;
   speed = (speed - q * push) * decay;
 }
 
-bool MoodyEyes::begin(uint16_t *frameBuffer) {
+bool CoolEyes::begin(uint16_t *frameBuffer) {
   for (int m = 0; m < MOOD_COUNT; m++) {
     weight_[m] = Glide();
     weight_[m].value = weight_[m].target = m == mood_ ? 1 : 0;
   }
   open_.value = open_.target = 1;
   started_ = false;
+  haveDrawn_ = false;
   now_ = 0;
   return canvas_.begin(frameBuffer, w_, h_);
 }
 
-void MoodyEyes::setMood(Mood mood) {
+void CoolEyes::setMood(Mood mood) {
   if (mood >= MOOD_COUNT || mood == mood_) return;
   mood_ = mood;
   for (int m = 0; m < MOOD_COUNT; m++) weight_[m].target = m == mood ? 1 : 0;
 }
 
-void MoodyEyes::lookAt(float x, float y) {
+void CoolEyes::lookAt(float x, float y) {
   homeX_ = clampf(x, -1, 1);
   homeY_ = clampf(y, -1, 1);
   if (!glancing_) {
@@ -67,62 +68,62 @@ void MoodyEyes::lookAt(float x, float y) {
   }
 }
 
-void MoodyEyes::glance(float x, float y, uint32_t holdMs) {
+void CoolEyes::glance(float x, float y, uint32_t holdMs) {
   gazeX_.target = clampf(x, -1, 1);
   gazeY_.target = clampf(y, -1, 1);
   glancing_ = true;
   glanceEnd_ = now_ + holdMs;
 }
 
-void MoodyEyes::setAutoGlance(bool on) {
+void CoolEyes::setAutoGlance(bool on) {
   if (on && !autoGlance_) scheduleGlance(0);
   autoGlance_ = on;
 }
 
-void MoodyEyes::setOpenness(float open) { open_.target = clampf(open, 0, 1); }
+void CoolEyes::setOpenness(float open) { open_.target = clampf(open, 0, 1); }
 
-void MoodyEyes::startBlink(EyeSide side) {
+void CoolEyes::startBlink(EyeSide side) {
   if (blink_[side].active) return;
   blink_[side].active = true;
   blink_[side].start = now_;
   blink_[side].slowness = kTemper[mood_].blinkSlowness;
 }
 
-void MoodyEyes::blink() {
+void CoolEyes::blink() {
   startBlink(LEFT_EYE);
   startBlink(RIGHT_EYE);
 }
 
-void MoodyEyes::wink(EyeSide side) {
+void CoolEyes::wink(EyeSide side) {
   if (side > RIGHT_EYE) return;
   startBlink(side);
   blink_[side].slowness *= 1.8f;  // a wink at blink speed is easy to miss
 }
 
-void MoodyEyes::setAutoBlink(bool on) {
+void CoolEyes::setAutoBlink(bool on) {
   if (on && !autoBlink_) scheduleBlink();
   autoBlink_ = on;
 }
 
-float MoodyEyes::random(float from, float to) {
+float CoolEyes::random(float from, float to) {
   random_ ^= random_ << 13;
   random_ ^= random_ >> 17;
   random_ ^= random_ << 5;
   return from + (to - from) * (float)(random_ >> 8) / 16777216.0f;
 }
 
-void MoodyEyes::scheduleBlink() {
+void CoolEyes::scheduleBlink() {
   const Temper &t = kTemper[mood_];
   nextBlink_ = now_ + (uint32_t)(1000 * random(t.blinkGapMin, t.blinkGapMax));
 }
 
-void MoodyEyes::scheduleGlance(uint32_t delayMs) {
+void CoolEyes::scheduleGlance(uint32_t delayMs) {
   const Temper &t = kTemper[mood_];
   nextGlance_ = now_ + delayMs + (uint32_t)(1000 * random(t.glanceGapMin, t.glanceGapMax));
 }
 
 // 1 = not blinking, 0 = shut.
-float MoodyEyes::lidOpening(Blink &b) {
+float CoolEyes::lidOpening(Blink &b) {
   if (!b.active) return 1;
   float t = (now_ - b.start) / b.slowness;
   if (t < kCloseMs) {
@@ -140,7 +141,7 @@ float MoodyEyes::lidOpening(Blink &b) {
   return 1;
 }
 
-void MoodyEyes::update(uint32_t nowMs) {
+void CoolEyes::update(uint32_t nowMs) {
   if (!started_) {
     started_ = true;
     lastMs_ = nowMs;
@@ -168,7 +169,7 @@ void MoodyEyes::update(uint32_t nowMs) {
     scheduleGlance(hold);
   }
 
-  moody::FaceState face;
+  cool::FaceState face;
   face.mood = mood_;
   face.timeMs = now_;
   float quickness = 0, droop = 0;
@@ -194,5 +195,15 @@ void MoodyEyes::update(uint32_t nowMs) {
   for (int i = 0; i < 2; i++)
     face.open[i] = clampf(open_.value * nod * lidOpening(blink_[i]), 0, 1);
 
+  // Still eyes: if nothing moved by more than a hair, the last frame stands.
+  if (haveDrawn_ && !style_->usesTime() && face.mood == drawn_.mood) {
+    const float kHair = 0.002f;
+    bool same = fabsf(face.gazeX - drawn_.gazeX) < kHair && fabsf(face.gazeY - drawn_.gazeY) < kHair;
+    for (int i = 0; i < 2; i++) same = same && fabsf(face.open[i] - drawn_.open[i]) < kHair;
+    for (int m = 0; m < MOOD_COUNT; m++) same = same && fabsf(face.weight[m] - drawn_.weight[m]) < kHair;
+    if (same) return;
+  }
   style_->draw(canvas_, face);
+  drawn_ = face;
+  haveDrawn_ = true;
 }

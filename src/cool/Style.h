@@ -6,7 +6,7 @@ enum Mood : uint8_t { NEUTRAL, ANGRY, HAPPY, SLEEPY, MOOD_COUNT };
 
 enum EyeSide : uint8_t { LEFT_EYE, RIGHT_EYE };  // as seen on the screen
 
-namespace moody {
+namespace cool {
 
 // Everything the behaviour side knows about this frame. All values are already
 // smoothed. Nothing here says what an eye looks like: that is up to the style.
@@ -29,6 +29,9 @@ class Style {
  public:
   virtual ~Style() {}
   virtual void draw(Canvas &canvas, const FaceState &face) const = 0;
+  // Return false if draw() uses only the face and not face.timeMs. Frames
+  // that would come out the same are then not drawn again, which saves time.
+  virtual bool usesTime() const { return true; }
 };
 
-}  // namespace moody
+}  // namespace cool
