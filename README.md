@@ -25,8 +25,12 @@ yet.
 
 ## Install
 
-Not in the Arduino Library Manager yet. Download this repository as a zip, then in
-the Arduino IDE choose Sketch > Include Library > Add .ZIP Library.
+In the Arduino IDE, open Tools > Manage Libraries, search for **coolEyes** and click
+Install. When asked, also install GFX Library for Arduino, which the examples use to
+drive the display.
+
+Or download this repository as a zip and choose Sketch > Include Library > Add .ZIP
+Library.
 
 You need RAM for one full frame, 2 bytes per pixel: 108,800 bytes at 320x170.
 The library allocates roughly another 12 kB at that size.
